@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load shop_filters %}
+
+{% block title %}Track Your Order — Judy Stationery{% endblock %}
+
+{% block content %}
+<section class="page-header paper-dots">
+  <div class="container">
+    <nav class="breadcrumbs"><a href="{% url 'shop:home' %}">Home</a><span>/</span><span>Track Order</span></nav>
+    <h1 class="page-title">Track Your Parcel</h1>
+    <p class="page-lead">Enter your order number (e.g. JS-A1B2C3D4) and the email used at checkout.</p>
+  </div>
+</section>
+
+<div class="container" style="max-width:720px;padding:3rem 1.5rem 5rem;">
+  <form method="get" action="{% url 'shop:order_track' %}" class="card">
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="orderNumberInput">Order Number</label>
+        <input id="orderNumberInput" type="text" name="order_number" value="{{ order_number }}" placeholder="JS-XXXXXXXX" required>
+      </div>
+      <div class="form-field">
+        <label for="orderEmailInput">Email Address</label>
+        <input id="orderEmailInput" type="email" name="email" value="{{ email }}" placeholder="you@example.co.tz" required>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-full">Find Order</button>
+  </form>
+
+  {% if searched %}
+    {% if order %}
+      <div class="card" style="margin-top:1.75rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
+          <div>
+            <span class="eyebrow" style="margin-bottom:0.2rem;">Found Order</span>
+            <h2 style="font-size:1.75rem;margin:0;">{{ order.order_number }}</h2>
+          </div>
+          <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+        </div>
+        <p style="font-size:0.9rem;color:var(--muted);">
+          Placed on {{ order.created_at|date:"F j, Y" }} · Total <strong>{{ order.total|tzs }}</strong>
+        </p>
+        <a href="{% url 'shop:order_confirmation' order.order_number %}" class="btn btn-outline btn-sm">View Full Receipt</a>
+      </div>
+    {% else %}
+      <div class="alert alert-warning" style="margin-top:1.5rem;">
+        <span>We couldn’t find an order matching that number and email address. Please double-check and try again.</span>
+      </div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

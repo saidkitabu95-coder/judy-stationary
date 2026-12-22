@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load shop_filters %}
+
+{% block title %}Checkout — Judy Stationery{% endblock %}
+
+{% block content %}
+<section class="page-header paper-dots">
+  <div class="container">
+    <nav class="breadcrumbs">
+      <a href="{% url 'shop:home' %}">Home</a><span>/</span>
+      <a href="{% url 'shop:cart_detail' %}">Bag</a><span>/</span>
+      <span>Checkout</span>
+    </nav>
+    <h1 class="page-title">Checkout</h1>
+    <p class="page-lead">Every parcel is wrapped in recycled kraft paper with an optional handwritten gift card.</p>
+  </div>
+</section>
+
+<div class="container cart-layout">
+  <form method="post" class="card">
+    {% csrf_token %}
+    <span class="eyebrow">Step 1 · Shipping Details</span>
+    <h2 style="font-size:1.85rem;margin-bottom:1.25rem;">Where should we send your parcel?</h2>
+
+    <div class="form-grid">
+      <div class="form-field full">
+        <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+        {{ form.full_name }}
+        {% if form.full_name.errors %}<div class="form-error">{{ form.full_name.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.email.id_for_label }}">Email Address</label>
+        {{ form.email }}
+        {% if form.email.errors %}<div class="form-error">{{ form.email.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.phone.id_for_label }}">Phone Number</label>
+        {{ form.phone }}
+        {% if form.phone.errors %}<div class="form-error">{{ form.phone.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="form-field full">
+        <label for="{{ form.address.id_for_label }}">Street Address</label>
+        {{ form.address }}
+        {% if form.address.errors %}<div class="form-error">{{ form.address.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.city.id_for_label }}">City</label>
+        {{ form.city }}
+        {% if form.city.errors %}<div class="form-error">{{ form.city.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.postal_code.id_for_label }}">Postal Code</label>
+        {{ form.postal_code }}
+        {% if form.postal_code.errors %}<div class="form-error">{{ form.postal_code.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="form-field full">
+        <label for="{{ form.country.id_for_label }}">Country</label>
+        {{ form.country }}
+        {% if form.country.errors %}<div class="form-error">{{ form.country.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+
+    <hr style="border:none;border-top:1px dashed var(--border-strong);margin:1.75rem 0;">
+
+    <span class="eyebrow">Step 2 · Payment</span>
+    <h2 style="font-size:1.85rem;margin-bottom:1rem;">Payment Method</h2>
+    <div class="form-field radio-group">
+      {% for choice in form.payment_method %}
+        <label for="{{ choice.id_for_label }}">
+          {{ choice.tag }}
+          <span>{{ choice.choice_label }}</span>
+        </label>
+      {% endfor %}
+    </div>
+
+    <div class="form-field" style="margin-top:1.25rem;">
+      <label for="{{ form.notes.id_for_label }}">Handwritten Gift Note or Delivery Instructions</label>
+      {{ form.notes }}
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg btn-full" style="margin-top:0.5rem;">
+      Place Order — {{ cart.total|tzs }}
+    </button>
+    <p style="text-align:center;font-size:0.78rem;color:var(--muted);margin:0.75rem 0 0;">
+      Demo storefront: no real payment card is charged.
+    </p>
+  </form>
+
+  <aside class="summary-card">
+    <span class="eyebrow">In Your Parcel</span>
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;">Order Summary</h2>
+    <div style="display:grid;gap:0.9rem;margin-bottom:1.25rem;">
+      {% for item in cart_items %}
+        <div style="display:flex;align-items:center;gap:0.8rem;">
+          <div style="width:52px;height:64px;border-radius:4px;overflow:hidden;background:var(--surface);border:1px solid var(--border);flex-shrink:0;">
+            {% if item.product.image %}
+              <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="width:100%;height:100%;object-fit:cover;">
+            {% endif %}
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-family:var(--font-serif);font-size:1.05rem;font-weight:600;line-height:1.2;">{{ item.product.name }}</div>
+            <div style="font-size:0.78rem;color:var(--muted);">Qty {{ item.quantity }} × {{ item.unit_price|tzs }}</div>
+          </div>
+          <div style="font-size:0.9rem;font-weight:600;">{{ item.line_total|tzs }}</div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="summary-row" style="border-top:1px dashed var(--border);padding-top:0.8rem;">
+      <span>Subtotal</span>
+      <span>{{ cart.subtotal|tzs }}</span>
+    </div>
+    <div class="summary-row">
+      <span>Delivery</span>
+      <span>{% if cart.shipping_cost == 0 %}<strong style="color:var(--orange-600);">Free</strong>{% else %}{{ cart.shipping_cost|tzs }}{% endif %}</span>
+    </div>
+    <div class="summary-row summary-total">
+      <span>Total</span>
+      <span>{{ cart.total|tzs }}</span>
+    </div>
+  </aside>
+</div>
+{% endblock %}

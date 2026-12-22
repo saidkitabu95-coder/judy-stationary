@@ -1,0 +1,372 @@
+from decimal import Decimal
+
+from django.core.management.base import BaseCommand
+
+from shop.models import Category, Product, Review
+
+
+class Command(BaseCommand):
+    help = 'Seed Judy Stationery categories, products, and sample reviews.'
+
+    def handle(self, *args, **options):
+        categories_data = [
+            {
+                'name': 'Notebooks',
+                'slug': 'notebooks',
+                'description': 'Clothbound lay-flat journals, stitched spines, and archival grid pads crafted for daily notes.',
+                'accent_color': '#E46B1C',
+                'image': 'categories/notebooks.jpg',
+                'sort_order': 1,
+            },
+            {
+                'name': 'Pens & Ink',
+                'slug': 'pens-ink',
+                'description': 'Weighted solid brass fountain pens, ceramic inkwells, and rich charcoal writing inks.',
+                'accent_color': '#633B22',
+                'image': 'categories/pens_ink.jpg',
+                'sort_order': 2,
+            },
+            {
+                'name': 'Planners',
+                'slug': 'planners',
+                'description': 'Calm spiral weekly desk planners and structured goal books with breathable grid layouts.',
+                'accent_color': '#C6530A',
+                'image': 'categories/planners.jpg',
+                'sort_order': 3,
+            },
+            {
+                'name': 'Desk Accessories',
+                'slug': 'desk-accessories',
+                'description': 'Oiled walnut trays, brushed brass scissors, cedar graphite pencils, and natural washi tapes.',
+                'accent_color': '#4A2B18',
+                'image': 'categories/desk.jpg',
+                'sort_order': 4,
+            },
+            {
+                'name': 'Art Supplies',
+                'slug': 'art-supplies',
+                'description': 'Earth-toned enamel watercolor tins, walnut-handled brushes, and deckle-edge cotton sketchbooks.',
+                'accent_color': '#F28C3E',
+                'image': 'categories/art.jpg',
+                'sort_order': 5,
+            },
+            {
+                'name': 'Correspondence',
+                'slug': 'correspondence',
+                'description': 'Heavy kraft envelopes, cotton letter paper, and warm terracotta sealing wax sets.',
+                'accent_color': '#8B6043',
+                'image': 'categories/correspondence.jpg',
+                'sort_order': 6,
+            },
+        ]
+
+        cat_map = {}
+        for data in categories_data:
+            cat, _ = Category.objects.update_or_create(slug=data['slug'], defaults=data)
+            cat_map[cat.slug] = cat
+
+        products_data = [
+            # Notebooks
+            {
+                'category': 'notebooks',
+                'name': 'Terracotta Linen A5 Journal',
+                'slug': 'terracotta-linen-a5-journal',
+                'subtitle': 'Smyth-sewn clothbound notebook with silk ribbon',
+                'description': 'Our signature hardcover journal wrapped in woven burnt-orange linen. Inside are 192 numbered pages of warm ivory 120 gsm archival paper that opens completely flat for effortless writing and sketching.',
+                'paper_spec': '120 gsm acid-free ivory · Dot grid',
+                'dimensions': '148 × 210 mm (A5)',
+                'sku': 'JS-NB-001',
+                'price': Decimal('65000.00'),
+                'compare_at_price': Decimal('80000.00'),
+                'stock': 28,
+                'image': 'products/terracotta_journal.jpg',
+                'is_featured': True,
+                'is_bestseller': True,
+                'is_new': False,
+            },
+            {
+                'category': 'notebooks',
+                'name': 'Stitched Spine Field Book',
+                'slug': 'stitched-spine-field-book',
+                'subtitle': 'Exposed linen-thread binding for 180° lay-flat use',
+                'description': 'Bound with visible waxed linen stitching along the spine, this heirloom notebook balances tactile warmth with durability. Tested against fountain pen feathering and bleed-through.',
+                'paper_spec': '120 gsm cream stock · Ruled',
+                'dimensions': '148 × 210 mm (A5)',
+                'sku': 'JS-NB-002',
+                'price': Decimal('72000.00'),
+                'compare_at_price': None,
+                'stock': 16,
+                'image': 'products/stitched_journal.jpg',
+                'is_featured': False,
+                'is_bestseller': False,
+                'is_new': True,
+            },
+            {
+                'category': 'notebooks',
+                'name': 'Pocket Graph Memo Pad',
+                'slug': 'pocket-graph-memo-pad',
+                'subtitle': 'Tear-off 5 mm grid sheets for quick lists and sketches',
+                'description': 'A crisp everyday desk pad with subtle warm-brown 5 mm graph ruling. Ideal beside your keyboard for meeting notes, dimensions, and daily priorities.',
+                'paper_spec': '100 gsm uncoated · 80 sheets',
+                'dimensions': '105 × 148 mm (A6)',
+                'sku': 'JS-NB-003',
+                'price': Decimal('18000.00'),
+                'compare_at_price': None,
+                'stock': 42,
+                'image': 'products/grid_notepad.jpg',
+                'is_featured': False,
+                'is_bestseller': False,
+                'is_new': True,
+            },
+            # Pens & Ink
+            {
+                'category': 'pens-ink',
+                'name': 'Brushed Brass Fountain Pen',
+                'slug': 'brushed-brass-fountain-pen',
+                'subtitle': 'Solid machined brass barrel with fine steel nib',
+                'description': 'Comfortably weighted for unhurried sessions, this minimalist brass fountain pen ages into a rich amber patina uniquely shaped by your grip. Includes a refillable ink converter.',
+                'paper_spec': 'Fine 0.5 mm nib · Solid brass',
+                'dimensions': '138 mm capped · 34 g',
+                'sku': 'JS-PN-001',
+                'price': Decimal('135000.00'),
+                'compare_at_price': Decimal('160000.00'),
+                'stock': 14,
+                'image': 'products/brass_pen_ink.jpg',
+                'is_featured': True,
+                'is_bestseller': True,
+                'is_new': False,
+            },
+            {
+                'category': 'pens-ink',
+                'name': 'Ceramic Desk Inkwell',
+                'slug': 'ceramic-desk-inkwell',
+                'subtitle': 'Stoneware ink pot with oiled walnut stopper',
+                'description': 'Wheel-thrown in matte oatmeal stoneware and capped with a fitted walnut lid, this weighted desk inkwell keeps calligraphy and dip pens steady at your fingertips.',
+                'paper_spec': 'Glazed stoneware & walnut',
+                'dimensions': '62 × 68 mm · 45 ml capacity',
+                'sku': 'JS-PN-002',
+                'price': Decimal('75000.00'),
+                'compare_at_price': None,
+                'stock': 11,
+                'image': 'products/ceramic_inkwell.jpg',
+                'is_featured': False,
+                'is_bestseller': False,
+                'is_new': True,
+            },
+            {
+                'category': 'pens-ink',
+                'name': 'Espresso Charcoal Ink Bottle',
+                'slug': 'espresso-charcoal-ink-bottle',
+                'subtitle': 'Rich warm-black fountain pen ink with brass cap',
+                'description': 'Formulated for smooth flow and fast dry time on archival paper. Housed in a heavy square glass apothecary bottle topped with a knurled brushed brass cap.',
+                'paper_spec': 'Water-based dye · 50 ml glass bottle',
+                'dimensions': '52 × 52 × 64 mm',
+                'sku': 'JS-PN-003',
+                'price': Decimal('48000.00'),
+                'compare_at_price': None,
+                'stock': 24,
+                'image': 'products/brass_ink_bottle.jpg',
+                'is_featured': False,
+                'is_bestseller': True,
+                'is_new': False,
+            },
+            # Planners
+            {
+                'category': 'planners',
+                'name': 'Brass-Spiral Weekly Desk Planner',
+                'slug': 'brass-spiral-weekly-desk-planner',
+                'subtitle': 'Undated 52-week linen planner with column layout',
+                'description': 'Stay centered without visual clutter. Open vertical day columns invite time-blocking, habit notes, and flexible weekend planning, bound in twin-loop brass wire.',
+                'paper_spec': '120 gsm matte stock · Undated',
+                'dimensions': '176 × 250 mm (B5)',
+                'sku': 'JS-PL-001',
+                'price': Decimal('78000.00'),
+                'compare_at_price': None,
+                'stock': 21,
+                'image': 'products/weekly_planner.jpg',
+                'is_featured': True,
+                'is_bestseller': True,
+                'is_new': False,
+            },
+            {
+                'category': 'planners',
+                'name': 'Daily Focus Spiral Pad',
+                'slug': 'daily-focus-spiral-pad',
+                'subtitle': 'Minimalist column pages paired with cedar pencil',
+                'description': 'Designed to lie beside your laptop all week, keeping your top three goals and open notes visible at a single glance without app notifications.',
+                'paper_spec': '110 gsm recycled cream · 120 pages',
+                'dimensions': '160 × 220 mm',
+                'sku': 'JS-PL-002',
+                'price': Decimal('55000.00'),
+                'compare_at_price': Decimal('65000.00'),
+                'stock': 18,
+                'image': 'products/planner_columns.jpg',
+                'is_featured': False,
+                'is_bestseller': False,
+                'is_new': True,
+            },
+            # Desk Accessories
+            {
+                'category': 'desk-accessories',
+                'name': 'Oiled Walnut Desk Organizer Tray',
+                'slug': 'oiled-walnut-desk-organizer-tray',
+                'subtitle': 'CNC-carved solid walnut catchall with 4 compartments',
+                'description': 'Bring calm order to pencils, scissors, clips, and masking tape. Hand-finished with food-safe matte oil to highlight the warm chocolate grain of American walnut.',
+                'paper_spec': 'Solid American walnut',
+                'dimensions': '240 × 180 × 26 mm',
+                'sku': 'JS-DK-001',
+                'price': Decimal('115000.00'),
+                'compare_at_price': None,
+                'stock': 12,
+                'image': 'products/walnut_tray.jpg',
+                'is_featured': True,
+                'is_bestseller': True,
+                'is_new': False,
+            },
+            {
+                'category': 'desk-accessories',
+                'name': 'Brushed Brass Studio Scissors',
+                'slug': 'brushed-brass-studio-scissors',
+                'subtitle': 'Precision stainless blades with warm brass handles',
+                'description': 'Balanced weight and crisp cutting edge for gift wrapping, washi tape, collage work, and linen bookbinding ribbons.',
+                'paper_spec': 'Brushed brass & hardened steel',
+                'dimensions': '170 mm length',
+                'sku': 'JS-DK-002',
+                'price': Decimal('58000.00'),
+                'compare_at_price': None,
+                'stock': 19,
+                'image': 'products/brass_scissors.jpg',
+                'is_featured': False,
+                'is_bestseller': False,
+                'is_new': False,
+            },
+            {
+                'category': 'desk-accessories',
+                'name': 'Natural Washi & Brass Clip Kit',
+                'slug': 'natural-washi-brass-clip-kit',
+                'subtitle': 'Two linen-toned washi rolls plus four binder clips',
+                'description': 'A compact finishing set for journaling spreads, sealing kraft parcels, and keeping loose reference sheets neatly grouped.',
+                'paper_spec': 'Japanese rice paper & solid brass',
+                'dimensions': '15 mm × 10 m rolls',
+                'sku': 'JS-DK-003',
+                'price': Decimal('28000.00'),
+                'compare_at_price': Decimal('35000.00'),
+                'stock': 35,
+                'image': 'products/washi_clips.jpg',
+                'is_featured': False,
+                'is_bestseller': False,
+                'is_new': True,
+            },
+            # Art Supplies
+            {
+                'category': 'art-supplies',
+                'name': 'Earth Tone Watercolor Tin',
+                'slug': 'earth-tone-watercolor-tin',
+                'subtitle': '14 mineral pans in warm cream enamel mixing box',
+                'description': 'Curated shades of burnt sienna, ochre, terracotta, espresso, sage, and indigo poured in small batches for luminous washes and travel sketching.',
+                'paper_spec': '14 half-pans · Enamel travel tin',
+                'dimensions': '210 × 95 × 22 mm',
+                'sku': 'JS-AR-001',
+                'price': Decimal('105000.00'),
+                'compare_at_price': None,
+                'stock': 15,
+                'image': 'products/watercolor_tin.jpg',
+                'is_featured': True,
+                'is_bestseller': True,
+                'is_new': False,
+            },
+            {
+                'category': 'art-supplies',
+                'name': 'Walnut Brush & Cotton Sketchbook Duo',
+                'slug': 'walnut-brush-cotton-sketchbook-duo',
+                'subtitle': 'Two pointed round brushes with deckle-edge journal',
+                'description': 'Paired for plein-air painting and quiet Sunday studies. Hand-bound 300 gsm cold-press cotton sheets welcome generous washes without buckling.',
+                'paper_spec': '300 gsm 100% cotton rag',
+                'dimensions': '150 × 150 mm square',
+                'sku': 'JS-AR-002',
+                'price': Decimal('88000.00'),
+                'compare_at_price': Decimal('105000.00'),
+                'stock': 9,
+                'image': 'products/cotton_sketchbook.jpg',
+                'is_featured': False,
+                'is_bestseller': False,
+                'is_new': True,
+            },
+            # Correspondence
+            {
+                'category': 'correspondence',
+                'name': 'Wax-Sealed Kraft Envelope Set',
+                'slug': 'wax-sealed-kraft-envelope-set',
+                'subtitle': '20 heavyweight kraft envelopes with terracotta wax seal',
+                'description': 'Turn thank-you cards, invitations, and letters into keepsakes. Heavyweight recycled kraft envelopes paired with matching peel-and-press wax seals.',
+                'paper_spec': '150 gsm recycled kraft · Set of 20',
+                'dimensions': 'C6 (114 × 162 mm)',
+                'sku': 'JS-CR-001',
+                'price': Decimal('32000.00'),
+                'compare_at_price': None,
+                'stock': 30,
+                'image': 'products/kraft_envelopes.jpg',
+                'is_featured': False,
+                'is_bestseller': True,
+                'is_new': False,
+            },
+            {
+                'category': 'correspondence',
+                'name': 'Complete Desk Correspondence Bundle',
+                'slug': 'complete-desk-correspondence-bundle',
+                'subtitle': 'Journal, brass pen, grid pad, and sealed envelopes',
+                'description': 'Our bestselling studio gift box bringing together everything needed for thoughtful correspondence — beautifully wrapped in twine.',
+                'paper_spec': '4-piece curated gift set',
+                'dimensions': 'Gift box 260 × 210 mm',
+                'sku': 'JS-CR-002',
+                'price': Decimal('210000.00'),
+                'compare_at_price': Decimal('245000.00'),
+                'stock': 7,
+                'image': 'products/correspondence_bundle.jpg',
+                'is_featured': True,
+                'is_bestseller': False,
+                'is_new': True,
+            },
+        ]
+
+        for data in products_data:
+            cat_slug = data.pop('category')
+            product, created = Product.objects.update_or_create(
+                slug=data['slug'],
+                defaults={**data, 'category': cat_map[cat_slug]},
+            )
+            data['category'] = cat_slug
+
+            if created and product.sku == 'JS-NB-001':
+                Review.objects.get_or_create(
+                    product=product,
+                    author_name='Amina Khamis',
+                    defaults={
+                        'rating': 5,
+                        'comment': 'The warm orange linen cover feels extraordinary in hand and handles wet fountain pen ink with zero feathering. Fast delivery in Stone Town!',
+                    },
+                )
+            elif created and product.sku == 'JS-PN-001':
+                Review.objects.get_or_create(
+                    product=product,
+                    author_name='Baraka Mwinyi',
+                    defaults={
+                        'rating': 5,
+                        'comment': 'Lovely balance and smooth steel nib straight out of the box. Already developing a rich brown patina.',
+                    },
+                )
+            elif created and product.sku == 'JS-PL-001':
+                Review.objects.get_or_create(
+                    product=product,
+                    author_name='Salma Juma',
+                    defaults={
+                        'rating': 5,
+                        'comment': 'Finally a weekly planner with generous column space and crisp brass wire binding.',
+                    },
+                )
+
+        self.stdout.write(
+            self.style.SUCCESS(
+                f'Seeded {Category.objects.count()} categories and {Product.objects.count()} products for Judy Stationery.'
+            )
+        )

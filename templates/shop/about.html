@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Our Story â€” Judy Stationery{% endblock %}
+
+{% block content %}
+<section class="page-header paper-dots">
+  <div class="container">
+    <nav class="breadcrumbs"><a href="{% url 'shop:home' %}">Home</a><span>/</span><span>Our Story</span></nav>
+    <h1 class="page-title">About Judy Stationery</h1>
+    <p class="page-lead">A small independent studio devoted to the tactile calm of ink on good paper.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container editorial-split">
+    <div class="editorial-image">
+      <img src="{% static 'images/studio-story.svg' %}" alt="Judy Stationery workshop table with linen notebooks and bookcloth">
+    </div>
+    <div class="editorial-content">
+      <span class="eyebrow">Since 2021</span>
+      <h2>Slow tools for fast days.</h2>
+      <p>
+        Judy Stationery began in a quiet courtyard off Kenyatta Road in Stone Town, Zanzibar with a bolt of warm terracotta bookcloth, a stack of uncoated ivory signatures, and a conviction that everyday objects deserve quiet craftsmanship.
+      </p>
+      <p>
+        Today we curate and deliver small-batch notebooks, planners, brass writing instruments, correspondence cards, and desk goods across Zanzibar and mainland Tanzania.
+      </p>
+      <a href="{% url 'shop:product_list' %}" class="btn btn-primary">Explore the Collection</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-surface">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">What Guides Us</span>
+        <h2 class="section-title">Three Paper Promises</h2>
+      </div>
+    </div>
+    <div class="quote-grid">
+      <div class="quote-card">
+        <span class="eyebrow">01 Â· Material</span>
+        <h3 style="font-size:1.65rem;margin-bottom:0.6rem;">Archival, Never Wasteful</h3>
+        <p style="color:var(--muted);margin:0;">Every notebook uses FSC-certified, acid-free paper stocks thick enough for fountain pens and soft enough on the eyes.</p>
+      </div>
+      <div class="quote-card">
+        <span class="eyebrow">02 Â· Longevity</span>
+        <h3 style="font-size:1.65rem;margin-bottom:0.6rem;">Brass, Linen &amp; Walnut</h3>
+        <p style="color:var(--muted);margin:0;">We favor honest materials that develop a warm patina over years of sketches, letters, and lists.</p>
+      </div>
+      <div class="quote-card">
+        <span class="eyebrow">03 Â· Care</span>
+        <h3 style="font-size:1.65rem;margin-bottom:0.6rem;">Wrapped Like a Gift</h3>
+        <p style="color:var(--muted);margin:0;">Zero plastic bubble mailers â€” only kraft tissue, cotton twine, and a handwritten thank-you card in every parcel.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

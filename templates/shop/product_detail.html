@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% load shop_filters %}
+
+{% block title %}{{ product.name }} — Judy Stationery{% endblock %}
+
+{% block content %}
+<section class="page-header" style="padding:1.5rem 0;">
+  <div class="container">
+    <nav class="breadcrumbs" style="margin:0;" aria-label="Breadcrumb">
+      <a href="{% url 'shop:home' %}">Home</a>
+      <span>/</span>
+      <a href="{% url 'shop:product_list' %}">Shop</a>
+      <span>/</span>
+      <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+      <span>/</span>
+      <span>{{ product.name }}</span>
+    </nav>
+  </div>
+</section>
+
+<div class="container">
+  <div class="product-detail-grid">
+    <div class="detail-media">
+      {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+      {% else %}
+        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:var(--font-serif);font-size:2rem;padding:2rem;text-align:center;">
+          {{ product.name }}
+        </div>
+      {% endif %}
+    </div>
+
+    <div>
+      <span class="eyebrow">{{ product.category.name }}</span>
+      <h1 class="detail-title">{{ product.name }}</h1>
+      {% if product.subtitle %}
+        <p class="detail-subtitle">{{ product.subtitle }}</p>
+      {% endif %}
+
+      <div class="detail-price-row">
+        <span class="detail-price">{{ product.price|tzs }}</span>
+        {% if product.is_on_sale %}
+          <span class="price-old" style="font-size:1.1rem;">{{ product.compare_at_price|tzs }}</span>
+          <span class="badge badge-sale">Save {{ product.discount_percent }}%</span>
+        {% endif %}
+      </div>
+
+      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+        {% if product.stock > 5 %}
+          <span class="stock-pill stock-in">● In stock · ready to wrap</span>
+        {% elif product.stock > 0 %}
+          <span class="stock-pill stock-low">● Only {{ product.stock }} left in studio</span>
+        {% else %}
+          <span class="stock-pill stock-out">● Currently sold out</span>
+        {% endif %}
+
+        {% if review_count > 0 %}
+          <span style="font-size:0.86rem;color:var(--muted);">
+            <span style="color:var(--brass);">★</span> {{ rating_avg }} ({{ review_count }} note{{ review_count|pluralize }})
+          </span>
+        {% endif %}
+      </div>
+
+      <p style="color:var(--ink-soft);line-height:1.75;">{{ product.description }}</p>
+
+      {% if product.in_stock %}
+        <form action="{% url 'shop:cart_add' product.id %}" method="post" class="add-form" data-ajax-cart="true" data-cart-url="{% url 'shop:cart_detail' %}">
+          {% csrf_token %}
+          <div class="qty-stepper" data-stepper>
+            <button type="button" data-dec aria-label="Decrease quantity">−</button>
+            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" aria-label="Quantity">
+            <button type="button" data-inc aria-label="Increase quantity">+</button>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="flex:1;">Add to Bag — {{ product.price|tzs }}</button>
+        </form>
+      {% else %}
+        <div style="margin:1.5rem 0;">
+          <button type="button" class="btn btn-outline btn-lg btn-full" disabled>Out of Stock — Check Back Soon</button>
+        </div>
+      {% endif %}
+
+      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:1.5rem;">
+        Free delivery in Zanzibar over {{ free_shipping_threshold|tzs }} · Same-day Stone Town dispatch · Handwritten gift notes welcome at checkout
+      </p>
+
+      <table class="spec-table">
+        <tr>
+          <th>Department</th>
+          <td>{{ product.category.name }}</td>
+        </tr>
+        {% if product.paper_spec %}
+          <tr>
+            <th>Material / Paper</th>
+            <td>{{ product.paper_spec }}</td>
+          </tr>
+        {% endif %}
+        {% if product.dimensions %}
+          <tr>
+            <th>Dimensions</th>
+            <td>{{ product.dimensions }}</td>
+          </tr>
+        {% endif %}
+        <tr>
+          <th>SKU</th>
+          <td>{{ product.sku }}</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<section class="section section-surface">
+  <div class="container reviews-layout">
+    <div>
+      <span class="eyebrow">Desk Notes</span>
+      <h2 class="section-title" style="margin-bottom:1.5rem;">Customer Reviews</h2>
+
+      {% if reviews %}
+        {% for review in reviews %}
+          <article class="review-card">
+            <div class="review-meta">
+              <strong>{{ review.author_name }}</strong>
+              <span>{{ review.created_at|date:"M j, Y" }}</span>
+            </div>
+            <div style="color:var(--brass);font-size:0.85rem;letter-spacing:0.1em;margin-bottom:0.5rem;">
+              {% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}
+            </div>
+            <p style="margin:0;color:var(--ink-soft);font-size:0.92rem;">{{ review.comment }}</p>
+          </article>
+        {% endfor %}
+      {% else %}
+        <div class="card">
+          <p style="margin:0;color:var(--muted);">No notes yet for this piece. Share the first impression from your desk!</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="card" style="align-self:start;">
+      <span class="eyebrow">Leave a Note</span>
+      <h3 style="font-size:1.7rem;margin-bottom:1rem;">Write a Review</h3>
+      <form method="post" action="{{ product.get_absolute_url }}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="review">
+        <div class="form-field">
+          <label for="{{ review_form.author_name.id_for_label }}">Your Name</label>
+          {{ review_form.author_name }}
+          {% if review_form.author_name.errors %}<div class="form-error">{{ review_form.author_name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-field">
+          <label for="{{ review_form.rating.id_for_label }}">Rating</label>
+          {{ review_form.rating }}
+        </div>
+        <div class="form-field">
+          <label for="{{ review_form.comment.id_for_label }}">Your Experience</label>
+          {{ review_form.comment }}
+          {% if review_form.comment.errors %}<div class="form-error">{{ review_form.comment.errors.0 }}</div>{% endif %}
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Publish Note</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+{% if related_products %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Pairs Well With</span>
+        <h2 class="section-title">You Might Also Like</h2>
+      </div>
+      <a href="{{ product.category.get_absolute_url }}" class="text-link">View More &rarr;</a>
+    </div>
+    <div class="product-grid">
+      {% for item in related_products %}
+        {% include "shop/partials/product_card.html" with product=item %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

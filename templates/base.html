@@ -1,0 +1,157 @@
+{% load static shop_filters %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Judy Stationery — Thoughtful Paper Goods & Desk Objects{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Judy Stationery is an independent online stationery shop offering clothbound notebooks, fountain pens, planners, art supplies, and desk accessories.{% endblock %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=3">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="announcement-bar">
+    Free delivery in Zanzibar on orders over {{ free_shipping_threshold|tzs }} &nbsp;·&nbsp;
+    Stone Town, Tanzania &nbsp;·&nbsp;
+    <a href="{% url 'shop:product_list' %}?tag=new">Explore the New Paper Collection</a>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{% url 'shop:home' %}" class="brand" aria-label="Judy Stationary Home">
+        <img src="{% static 'images/judy-logo.png' %}" alt="Judy Stationary" class="brand-logo-img">
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="{% url 'shop:product_list' %}" class="{% if request.resolver_match.url_name == 'product_list' and not active_category %}active{% endif %}">Shop All</a>
+        {% for cat in nav_categories|slice:":4" %}
+          <a href="{{ cat.get_absolute_url }}" class="{% if active_category and active_category.slug == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+        {% endfor %}
+        <a href="{% url 'shop:about' %}" class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">Our Story</a>
+        <a href="{% url 'shop:contact' %}" class="{% if request.resolver_match.url_name == 'contact' %}active{% endif %}">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="searchOpenBtn" aria-label="Search shop">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
+        <a href="{% if user.is_authenticated %}{% url 'shop:account' %}{% else %}{% url 'shop:login' %}{% endif %}" class="icon-btn" aria-label="Account">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </a>
+        <a href="{% url 'shop:cart_detail' %}" class="icon-btn cart-btn" aria-label="Shopping bag">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span>Bag</span>
+          <span class="cart-badge" data-cart-badge>{{ cart_count }}</span>
+        </a>
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="{% url 'shop:product_list' %}">Shop All</a>
+      {% for cat in nav_categories %}
+        <a href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>
+      {% endfor %}
+      <a href="{% url 'shop:order_track' %}">Track Order</a>
+      <a href="{% url 'shop:about' %}">Our Story</a>
+      <a href="{% url 'shop:contact' %}">Contact</a>
+      <a href="{% if user.is_authenticated %}{% url 'shop:account' %}{% else %}{% url 'shop:login' %}{% endif %}">
+        {% if user.is_authenticated %}My Account{% else %}Sign In{% endif %}
+      </a>
+    </div>
+  </header>
+
+  <div class="search-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="Search Judy Stationery">
+    <div class="search-panel">
+      <form action="{% url 'shop:product_list' %}" method="get" class="search-form">
+        <input type="search" id="globalSearchInput" name="q" value="{{ query|default:'' }}" placeholder="Search notebooks, brass pens, planners, watercolor...">
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+      <div class="search-quick-links">
+        <span>Popular:</span>
+        <a href="{% url 'shop:product_list' %}?q=notebook">Notebooks</a>
+        <a href="{% url 'shop:product_list' %}?q=brass">Brass Pens</a>
+        <a href="{% url 'shop:product_list' %}?q=planner">Planners</a>
+        <a href="{% url 'shop:product_list' %}?tag=sale">On Sale</a>
+      </div>
+    </div>
+  </div>
+
+  {% if messages %}
+    <div class="container messages-wrap" role="status" aria-live="polite">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">
+          <span>{{ message }}</span>
+          <button type="button" class="alert-close" aria-label="Dismiss message">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="{% url 'shop:home' %}" class="brand footer-logo-badge" aria-label="Judy Stationary Home">
+            <img src="{% static 'images/judy-logo.png' %}" alt="Judy Stationary" class="footer-logo-img">
+          </a>
+          <p>An independent paper &amp; desk goods studio in Stone Town, Zanzibar — celebrating unhurried writing, archival cotton sheets, and enduring everyday tools.</p>
+          <p style="font-size:0.82rem;color:#DECAB8;margin-top:0.65rem;">
+            Kenyatta Road, Shangani, Zanzibar<br>
+            <a href="tel:+255777482910" style="color:var(--orange-300);">+255 777 482 910</a>
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Shop</h4>
+          <ul>
+            <li><a href="{% url 'shop:product_list' %}">All Stationery</a></li>
+            {% for cat in nav_categories|slice:":5" %}
+              <li><a href="{{ cat.get_absolute_url }}">{{ cat.name }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Customer Care</h4>
+          <ul>
+            <li><a href="{% url 'shop:order_track' %}">Track Your Order</a></li>
+            <li><a href="{% url 'shop:cart_detail' %}">Shopping Bag</a></li>
+            <li><a href="{% url 'shop:contact' %}">Shipping & Returns</a></li>
+            <li><a href="{% url 'shop:contact' %}">Contact Studio</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Studio</h4>
+          <ul>
+            <li><a href="{% url 'shop:about' %}">Our Story</a></li>
+            <li><a href="{% url 'shop:product_list' %}?tag=bestseller">Bestsellers</a></li>
+            <li><a href="{% url 'shop:product_list' %}?tag=new">New Arrivals</a></li>
+            <li><a href="{% url 'shop:account' %}">Account & Orders</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Judy Stationery Studio · Stone Town, Zanzibar, Tanzania.</span>
+        <span>Prices in Tanzanian Shillings (TSh) · FSC-certified paper</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="{% static 'js/shop.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

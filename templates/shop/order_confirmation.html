@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load shop_filters %}
+
+{% block title %}Order {{ order.order_number }} — Judy Stationery{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="receipt">
+    <div style="text-align:center;margin-bottom:1.75rem;">
+      <span class="eyebrow">Order Confirmed</span>
+      <h1 style="font-size:2.5rem;margin-bottom:0.4rem;">Thank you, {{ order.full_name|default:"friend" }}.</h1>
+      <p style="color:var(--muted);margin:0;">We’re gathering your paper goods at our studio table.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;background:var(--bg);padding:1.1rem 1.25rem;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:0.86rem;">
+      <div>
+        <span style="display:block;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);">Order Number</span>
+        <strong>{{ order.order_number }}</strong>
+      </div>
+      <div>
+        <span style="display:block;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);">Date</span>
+        <strong>{{ order.created_at|date:"M j, Y" }}</strong>
+      </div>
+      <div>
+        <span style="display:block;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);">Status</span>
+        <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+      </div>
+      <div>
+        <span style="display:block;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);">Payment</span>
+        <strong>{{ order.get_payment_method_display }}</strong>
+      </div>
+    </div>
+
+    <hr class="receipt-divider">
+
+    <h3 style="font-size:1.45rem;margin-bottom:0.9rem;">Items in Your Parcel</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+      {% for item in order.items.all %}
+        <tr>
+          <td style="padding:0.55rem 0;border-bottom:1px solid var(--border);">
+            <strong>{{ item.product_name }}</strong>
+            <div style="font-size:0.78rem;color:var(--muted);">Qty {{ item.quantity }} × {{ item.unit_price|tzs }}{% if item.sku %} · {{ item.sku }}{% endif %}</div>
+          </td>
+          <td style="padding:0.55rem 0;border-bottom:1px solid var(--border);text-align:right;font-weight:600;">
+            {{ item.line_total|tzs }}
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+
+    <div style="margin-top:1rem;">
+      <div class="summary-row"><span>Subtotal</span><span>{{ order.subtotal|tzs }}</span></div>
+      <div class="summary-row"><span>Delivery</span><span>{% if order.shipping_cost == 0 %}Free{% else %}{{ order.shipping_cost|tzs }}{% endif %}</span></div>
+      <div class="summary-row summary-total"><span>Total</span><span>{{ order.total|tzs }}</span></div>
+    </div>
+
+    <hr class="receipt-divider">
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;font-size:0.88rem;">
+      <div>
+        <span class="eyebrow" style="margin-bottom:0.35rem;">Shipping To</span>
+        <p style="margin:0;color:var(--ink-soft);">
+          {{ order.full_name }}<br>
+          {{ order.address }}<br>
+          {{ order.city }}, {{ order.postal_code }}<br>
+          {{ order.country }}
+        </p>
+      </div>
+      <div>
+        <span class="eyebrow" style="margin-bottom:0.35rem;">Contact</span>
+        <p style="margin:0;color:var(--ink-soft);">
+          {{ order.email }}<br>
+          {{ order.phone }}
+        </p>
+        {% if order.notes %}
+          <span class="eyebrow" style="margin-top:0.85rem;margin-bottom:0.25rem;">Gift Note</span>
+          <p style="margin:0;font-style:italic;color:var(--muted);">“{{ order.notes }}”</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:center;gap:0.85rem;margin-top:2.25rem;flex-wrap:wrap;">
+      <a href="{% url 'shop:product_list' %}" class="btn btn-primary">Continue Shopping</a>
+      <button type="button" onclick="window.print()" class="btn btn-outline">Print Receipt</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

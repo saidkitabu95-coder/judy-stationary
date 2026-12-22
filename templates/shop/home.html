@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% load shop_filters %}
+
+{% block title %}Judy Stationery — Zanzibar's Paper Goods & Desk Studio{% endblock %}
+
+{% block content %}
+<section class="hero paper-dots">
+  <div class="container hero-grid">
+    <div class="hero-content">
+      <span class="eyebrow">Stone Town, Zanzibar · Est. 2021</span>
+      <h1 class="hero-title">Paper goods made for <em>quiet</em>, thoughtful days.</h1>
+      <p class="hero-lead">
+        Discover clothbound archival journals, weighted brass pens, minimalist desk planners, and artisan color sets — thoughtfully curated in Zanzibar with delivery across Tanzania.
+      </p>
+      <div class="hero-actions">
+        <a href="{% url 'shop:product_list' %}" class="btn btn-primary btn-lg">Shop the Collection</a>
+        <a href="{% url 'shop:product_list' %}?tag=bestseller" class="btn btn-outline btn-lg">Bestsellers</a>
+      </div>
+      <div class="hero-trust">
+        <div>
+          <strong>120 gsm</strong>
+          Archival cream stock
+        </div>
+        <div>
+          <strong>FSC®</strong>
+          Responsibly milled paper
+        </div>
+        <div>
+          <strong>{{ free_shipping_threshold|tzs }}</strong>
+          Free Zanzibar delivery
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-media">
+      <div class="hero-frame">
+        <img src="/media/hero/hero_stationery.jpg" alt="Curated Judy Stationery desk flatlay with terracotta linen notebook, brass fountain pen, and wax-sealed envelopes">
+      </div>
+      <div class="hero-note-card">
+        <span class="eyebrow">Curator's Pick</span>
+        <p>Terracotta Linen A5 Journal &amp; Brass Pen Set</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="value-strip">
+  <div class="container value-grid">
+    <div class="value-item">
+      <div class="value-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+      </div>
+      <div>
+        <h4>Free Delivery Over {{ free_shipping_threshold|tzs }}</h4>
+        <p>Same-day courier in Stone Town &amp; shipping across Tanzania.</p>
+      </div>
+    </div>
+    <div class="value-item">
+      <div class="value-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </div>
+      <div>
+        <h4>Fountain-Pen Friendly</h4>
+        <p>Tested against feathering and bleed-through with liquid inks.</p>
+      </div>
+    </div>
+    <div class="value-item">
+      <div class="value-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13"/><path d="M3 12h18"/><path d="M12 8c-1.5-3-5-3.5-5-1s3.5 1 5 1c1.5 0 5 .5 5-1s-3.5-2-5 1z"/></svg>
+      </div>
+      <div>
+        <h4>Handwritten Gift Notes</h4>
+        <p>Add a note at checkout — penned on cotton card stock, free.</p>
+      </div>
+    </div>
+    <div class="value-item">
+      <div class="value-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+      </div>
+      <div>
+        <h4>Mobile Money &amp; COD</h4>
+        <p>Pay via M-Pesa, Mixx by Yas, Airtel Money, or cash in Zanzibar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Browse by Aisle</span>
+        <h2 class="section-title">Shop by Category</h2>
+        <p class="section-subtitle">Curated departments for journals, correspondence, planning, and calm desks.</p>
+      </div>
+      <a href="{% url 'shop:product_list' %}" class="text-link">View Full Catalog &rarr;</a>
+    </div>
+
+    <div class="category-grid">
+      {% for category in categories %}
+        <a href="{{ category.get_absolute_url }}" class="category-card">
+          <div class="category-media">
+            {% if category.image %}
+              <img src="{{ category.image.url }}" alt="{{ category.name }}" loading="lazy">
+            {% else %}
+              <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:{{ category.accent_color }}22;color:{{ category.accent_color }};font-family:var(--font-serif);font-size:1.8rem;">
+                {{ category.name }}
+              </div>
+            {% endif %}
+          </div>
+          <div class="category-body">
+            <div>
+              <h3>{{ category.name }}</h3>
+              <span class="category-count">{{ category.product_count }} item{{ category.product_count|pluralize }}</span>
+            </div>
+            <span class="category-arrow" aria-hidden="true">&rarr;</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-surface">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Reader Favorites</span>
+        <h2 class="section-title">Studio Bestsellers</h2>
+        <p class="section-subtitle">The notebooks, nibs, and organizers our Zanzibar &amp; Tanzania community reaches for daily.</p>
+      </div>
+      <a href="{% url 'shop:product_list' %}?tag=bestseller" class="text-link">Shop All Bestsellers &rarr;</a>
+    </div>
+
+    <div class="product-grid">
+      {% for product in bestsellers %}
+        {% include "shop/partials/product_card.html" with product=product %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container editorial-split">
+    <div class="editorial-image">
+      <img src="/media/hero/studio_story.jpg" alt="Inside Judy Stationery studio table in Stone Town, Zanzibar" loading="lazy">
+    </div>
+    <div class="editorial-content">
+      <span class="eyebrow">The Judy Standard</span>
+      <h2>Designed to be kept, not tossed.</h2>
+      <p>
+        From our sunlit corner in Stone Town, Zanzibar, we partner with small-batch bookbinders and heritage paper mills to source acid-free, lay-flat sheets that welcome fountain pens, brush markers, and graphite alike.
+      </p>
+      <ul class="checklist">
+        <li>Lay-flat Smyth-sewn bindings that open 180 degrees</li>
+        <li>Acid-free, low-glare warm ivory archival paper</li>
+        <li>Solid brass &amp; oiled walnut desk pieces built to patina</li>
+        <li>Plastic-free parcel packaging with wax-sealed cards</li>
+      </ul>
+      <a href="{% url 'shop:about' %}" class="btn btn-outline">Read Our Story</a>
+    </div>
+  </div>
+</section>
+
+{% if new_arrivals %}
+<section class="section section-surface">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Just Unpacked</span>
+        <h2 class="section-title">New Arrivals</h2>
+        <p class="section-subtitle">Fresh seasonal bindings, ink tints, and desk companions.</p>
+      </div>
+      <a href="{% url 'shop:product_list' %}?tag=new" class="text-link">See All New &rarr;</a>
+    </div>
+
+    <div class="product-grid">
+      {% for product in new_arrivals %}
+        {% include "shop/partials/product_card.html" with product=product %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Customer Notes</span>
+        <h2 class="section-title">Written on Judy Paper</h2>
+      </div>
+    </div>
+
+    <div class="quote-grid">
+      <div class="quote-card">
+        <div>
+          <div class="quote-stars">★★★★★</div>
+          <blockquote>"The terracotta linen journal lies completely flat on my desk and takes my wet fountain pen nib with zero ghosting."</blockquote>
+        </div>
+        <div class="quote-author">
+          <strong>Amina Khamis</strong>
+          Architect · Stone Town, Zanzibar
+        </div>
+      </div>
+      <div class="quote-card">
+        <div>
+          <div class="quote-stars">★★★★★</div>
+          <blockquote>"Opening a parcel from Judy feels like receiving a letter from an old friend. Even the twine and wax card are lovely."</blockquote>
+        </div>
+        <div class="quote-author">
+          <strong>Baraka Mwinyi</strong>
+          Calligrapher · Dar es Salaam
+        </div>
+      </div>
+      <div class="quote-card">
+        <div>
+          <div class="quote-stars">★★★★★</div>
+          <blockquote>"Finally a weekly planner with room to breathe. The warm cover looks calm beside my morning spiced coffee."</blockquote>
+        </div>
+        <div class="quote-author">
+          <strong>Salma Juma</strong>
+          Editor · Arusha
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="newsletter-box">
+      <div>
+        <span class="eyebrow">Studio Dispatch</span>
+        <h2>Join the letter club.</h2>
+        <p>First look at small-batch paper releases, journaling prompts, and 10% off your first Zanzibar parcel.</p>
+      </div>
+      <form action="{% url 'shop:newsletter_subscribe' %}" method="post" class="newsletter-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <input type="email" name="email" required placeholder="Enter your email address" aria-label="Email address">
+        <button type="submit" class="btn btn-accent">Subscribe</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load shop_filters %}
+
+{% block title %}Your Bag — Judy Stationery{% endblock %}
+
+{% block content %}
+<section class="page-header paper-dots">
+  <div class="container">
+    <nav class="breadcrumbs"><a href="{% url 'shop:home' %}">Home</a><span>/</span><span>Shopping Bag</span></nav>
+    <h1 class="page-title">Your Shopping Bag</h1>
+  </div>
+</section>
+
+<div class="container">
+  {% if cart_items %}
+    <div class="cart-layout">
+      <div>
+        <div class="shipping-meter">
+          {% if cart.free_shipping_remaining > 0 %}
+            Add <strong>{{ cart.free_shipping_remaining|tzs }}</strong> more to unlock free Zanzibar delivery.
+          {% else %}
+            <strong style="color:var(--orange-600);">✓ You’ve unlocked free delivery across Zanzibar!</strong>
+          {% endif %}
+          <div class="progress-track">
+            <div class="progress-fill" style="width: {{ cart.free_shipping_progress }}%;"></div>
+          </div>
+        </div>
+
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Price</th>
+              <th>Quantity</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in cart_items %}
+              <tr>
+                <td>
+                  <div class="cart-item-cell">
+                    <a href="{{ item.product.get_absolute_url }}" class="cart-thumb">
+                      {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                      {% endif %}
+                    </a>
+                    <div>
+                      <span style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);">{{ item.product.category.name }}</span>
+                      <a href="{{ item.product.get_absolute_url }}" style="display:block;font-family:var(--font-serif);font-size:1.2rem;font-weight:600;">{{ item.product.name }}</a>
+                      <span style="font-size:0.78rem;color:var(--muted);">{{ item.product.sku }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ item.unit_price|tzs }}</td>
+                <td>
+                  <form action="{% url 'shop:cart_update' item.product.id %}" method="post" style="display:flex;align-items:center;gap:0.45rem;">
+                    {% csrf_token %}
+                    <div class="qty-stepper" data-stepper>
+                      <button type="button" data-dec aria-label="Decrease">−</button>
+                      <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" aria-label="Quantity">
+                      <button type="button" data-inc aria-label="Increase">+</button>
+                    </div>
+                    <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                  </form>
+                </td>
+                <td style="font-weight:600;">{{ item.line_total|tzs }}</td>
+                <td>
+                  <form action="{% url 'shop:cart_remove' item.product.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost btn-sm" aria-label="Remove {{ item.product.name }}" style="color:var(--danger);">Remove</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1.25rem;flex-wrap:wrap;gap:0.75rem;">
+          <a href="{% url 'shop:product_list' %}" class="text-link">&larr; Continue Shopping</a>
+          <form action="{% url 'shop:cart_clear' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ghost btn-sm">Clear bag</button>
+          </form>
+        </div>
+      </div>
+
+      <aside class="summary-card">
+        <span class="eyebrow">Summary</span>
+        <h2 style="font-size:1.8rem;margin-bottom:1rem;">Order Total</h2>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span>{{ cart.subtotal|tzs }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Delivery</span>
+          <span>{% if cart.shipping_cost == 0 %}<strong style="color:var(--orange-600);">Free</strong>{% else %}{{ cart.shipping_cost|tzs }}{% endif %}</span>
+        </div>
+        <div class="summary-row summary-total">
+          <span>Total</span>
+          <span>{{ cart.total|tzs }}</span>
+        </div>
+        <p style="font-size:0.78rem;color:var(--muted);margin:0.85rem 0 1.25rem;">
+          Taxes calculated at dispatch. Gift notes can be added during checkout.
+        </p>
+        <a href="{% url 'shop:checkout' %}" class="btn btn-primary btn-lg btn-full">Proceed to Checkout</a>
+      </aside>
+    </div>
+  {% else %}
+    <div class="empty-state" style="margin:3rem 0 4.5rem;">
+      <span class="eyebrow">Your bag is waiting</span>
+      <h2>No stationery in your bag yet.</h2>
+      <p style="color:var(--muted);max-width:420px;margin:0 auto 1.5rem;">
+        Start with a lay-flat linen journal or a brass fountain pen — orders over {{ free_shipping_threshold|tzs }} enjoy free Zanzibar delivery.
+      </p>
+      <a href="{% url 'shop:product_list' %}" class="btn btn-primary btn-lg">Explore the Shop</a>
+    </div>
+  {% endif %}
+
+  {% if suggestions %}
+    <section style="padding:2rem 0 4.5rem;border-top:1px solid var(--border);">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Little Extras</span>
+          <h2 class="section-title">Add to Your Parcel</h2>
+        </div>
+      </div>
+      <div class="product-grid">
+        {% for product in suggestions %}
+          {% include "shop/partials/product_card.html" with product=product %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load shop_filters %}
+
+{% block title %}Contact Studio — Judy Stationery{% endblock %}
+
+{% block content %}
+<section class="page-header paper-dots">
+  <div class="container">
+    <nav class="breadcrumbs"><a href="{% url 'shop:home' %}">Home</a><span>/</span><span>Contact</span></nav>
+    <h1 class="page-title">Write to Our Studio</h1>
+    <p class="page-lead">Questions about an order, paper weights, or custom gift bundles? We read every message personally.</p>
+  </div>
+</section>
+
+<div class="container" style="padding:3.5rem 1.5rem 5rem;">
+  <div class="reviews-layout">
+    <form method="post" class="card">
+      {% csrf_token %}
+      <span class="eyebrow">Send a Note</span>
+      <h2 style="font-size:1.9rem;margin-bottom:1.25rem;">Direct Message</h2>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="{{ form.name.id_for_label }}">Name</label>
+          {{ form.name }}
+          {% if form.name.errors %}<div class="form-error">{{ form.name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-field">
+          <label for="{{ form.email.id_for_label }}">Email</label>
+          {{ form.email }}
+          {% if form.email.errors %}<div class="form-error">{{ form.email.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-field full">
+          <label for="{{ form.subject.id_for_label }}">Subject</label>
+          {{ form.subject }}
+          {% if form.subject.errors %}<div class="form-error">{{ form.subject.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-field full">
+          <label for="{{ form.message.id_for_label }}">Message</label>
+          {{ form.message }}
+          {% if form.message.errors %}<div class="form-error">{{ form.message.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg">Send Message</button>
+    </form>
+
+    <div>
+      <div class="card" style="margin-bottom:1.5rem;">
+        <span class="eyebrow">Studio Details</span>
+        <h3 style="font-size:1.6rem;margin-bottom:0.85rem;">Judy Stationery Paper Room</h3>
+        <p style="font-size:0.92rem;color:var(--ink-soft);">
+          <strong>Phone / WhatsApp:</strong> <a href="tel:+255777482910" style="color:var(--orange-600);font-weight:600;">+255 777 482 910</a><br>
+          <strong>Email:</strong> habari@judystationery.co.tz<br>
+          <strong>Hours:</strong> Mon–Sat, 9:00 AM – 6:30 PM EAT<br>
+          <strong>Studio:</strong> Kenyatta Road, Shangani, Stone Town, Zanzibar, Tanzania
+        </p>
+        <p style="font-size:0.85rem;color:var(--muted);margin:0;">Average reply time: within 1 business day.</p>
+      </div>
+
+      <span class="eyebrow">Frequently Asked</span>
+      <h3 style="font-size:1.55rem;margin-bottom:0.9rem;">Quick Answers</h3>
+
+      <div class="faq-item open">
+        <button type="button" class="faq-trigger">How fast do orders ship?<span>+</span></button>
+        <div class="faq-body">In-stock parcels leave our Stone Town studio the same day or next morning. Orders over {{ free_shipping_threshold|tzs }} qualify for free delivery in Zanzibar, and mainland Tanzania shipping takes 1–3 business days.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-trigger">Is your paper fountain-pen friendly?<span>+</span></button>
+        <div class="faq-body">Yes! Our signature journals use 120 gsm acid-free ivory sheets tested with fine, medium, and broad fountain pen nibs to prevent feathering.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-trigger">Do you include gift wrapping?<span>+</span></button>
+        <div class="faq-body">Every parcel arrives wrapped in recycled kraft tissue and twine. Add your gift note at checkout and we’ll handwrite it on cotton card stock.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
